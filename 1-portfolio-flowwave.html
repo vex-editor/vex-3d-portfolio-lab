@@ -487,7 +487,7 @@ let f=0,t0=performance.now(); (function c(){ f++; const n=performance.now(); if(
 </script>
 <script>
 const B='https://vex-editor.github.io/vex-3d-portfolio/';
-const WA='https://wa.me/201558077266?text='+encodeURIComponent('أهلاً VEX 👋 عايز أطلب ريل');
+const WA='https://wa.me/201120743656?text='+encodeURIComponent('أهلاً VEX 👋 عايز أطلب ريل');
 ['wa1','wa2'].forEach(i=>document.getElementById(i).href=WA);
 const PL=[
  {id:'dentists',ar:'مونتاج الطبي 🩺',en:'Medical edits 🩺',da:'مونتاج لكل المحتوى الطبي الاحترافي.',de:'Edits for professional medical content.',cover:B+'4-vxw4.jpg',videos:[]},
@@ -556,7 +556,7 @@ fetch('https://aoabbtazodqpkkriitfj.supabase.co/rest/v1/site_links?key=eq.flow_c
   const ok=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch{return false}};
   PL.length=0;c.playlists.filter(p=>p.published!==false).forEach(p=>{const vs=(p.videos||[]).filter(v=>ok(v.src));PL.push({id:p.id,ar:p.ar||p.en||'',en:p.en||p.ar||'',da:p.da||'',de:p.de||'',cover:p.cover||(vs[0]&&vs[0].poster)||'',videos:vs.map(v=>({src:v.src,poster:ok(v.poster)?v.poster:'',ar:v.ar||v.en||'',en:v.en||v.ar||''}))})});
   renderPL();
-  if(c.wa&&/^\d{8,15}$/.test(c.wa)){const w='https://wa.me/'+c.wa+'?text='+encodeURIComponent('أهلاً VEX 👋 عايز أطلب ريل');['wa1','wa2'].forEach(i=>{const e=document.getElementById(i);if(e)e.href=w});document.querySelectorAll('a[href*="wa.me/201558077266"]').forEach(a=>a.href=a.href.replace('201558077266',c.wa))}
+  if(c.wa&&/^\d{8,15}$/.test(c.wa)){const w='https://wa.me/'+c.wa+'?text='+encodeURIComponent('أهلاً VEX 👋 عايز أطلب ريل');['wa1','wa2'].forEach(i=>{const e=document.getElementById(i);if(e)e.href=w});document.querySelectorAll('a[href*="wa.me/201120743656"]').forEach(a=>a.href=a.href.replace('201120743656',c.wa))}
   if(c.reel&&ok(c.reel.src))document.querySelectorAll('video[src*="1-hamza-reel.mp4"]').forEach(v=>{v.src=c.reel.src;if(ok(c.reel.poster))v.poster=c.reel.poster});
 }).catch(()=>{});
 </script></body></html>
