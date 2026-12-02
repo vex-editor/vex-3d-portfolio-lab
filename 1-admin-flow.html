@@ -54,7 +54,7 @@ img.pv{max-width:100%;border-radius:10px;margin-top:4px;max-height:160px}
       <label>رابط الصورة (بوستر)</label><input type="text" id="reelposter" dir="ltr" placeholder="https://...jpg">
       <div class="row"><label class="btn sm" style="margin:0">رفع فيديو<input type="file" accept="video/mp4,video/webm" id="reelfile" hidden></label><span class="hint" id="reelmsg"></span></div>
       <div class="prog hidden" id="reelprog"><i></i></div></div>
-    <div class="glass"><h2>رقم الواتساب</h2><p class="hint">بالصيغة الدولية بدون + (مثال: 201558077266)</p>
+    <div class="glass"><h2>رقم الواتساب</h2><p class="hint">بالصيغة الدولية بدون + (مثال: 201120743656)</p>
       <input type="text" id="wa" dir="ltr" inputmode="numeric"></div>
   </div>
 
@@ -69,7 +69,7 @@ const SITE="https://vex-editor.github.io/vex-3d-portfolio-lab/1-portfolio-flowwa
 const B="https://vex-editor.github.io/vex-3d-portfolio/",L="https://vex-editor.github.io/vex-3d-portfolio-lab/";
 const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 const $=id=>document.getElementById(id);
-const DEFAULT={v:1,wa:"201558077266",reel:{src:L+"1-hamza-reel.mp4",poster:L+"1-hamza-reel-poster.jpg"},playlists:[
+const DEFAULT={v:1,wa:"201120743656",reel:{src:L+"1-hamza-reel.mp4",poster:L+"1-hamza-reel-poster.jpg"},playlists:[
  {id:"furniture",ar:"الأثاث والديكور",en:"Furniture & decor",da:"تفاصيل قريبة وحركة ناعمة.",de:"Close details and smooth motion.",cover:B+"1-vxw1.jpg",published:true,videos:[{src:B+"5-vxw1.mp4",poster:B+"1-vxw1.jpg",ar:"ريل أثاث | المهندس علاء",en:"Furniture reel | Eng. Alaa"},{src:B+"6-vxw2.mp4",poster:B+"2-vxw2.jpg",ar:"المهندس علاء 2 | ريل",en:"Eng. Alaa 2 | reel"}]},
  {id:"restaurants",ar:"مطاعم وكافيهات",en:"Restaurants & cafes",da:"أكل بيفتح النفس.",de:"Food that makes you hungry.",cover:B+"2-coffee-before-after-poster.jpg",published:true,videos:[{src:B+"1-coffee-before-after.mp4",poster:B+"2-coffee-before-after-poster.jpg",ar:"القهوة | قبل وبعد",en:"Coffee | before & after"}]},
  {id:"foreign",ar:"للأجانب",en:"For international clients",da:"English edits for global clients.",de:"English edits for global clients.",cover:B+"2-vxw6.jpg",published:true,videos:[{src:B+"1-vxw6.mp4",poster:B+"2-vxw6.jpg",ar:"Topy | قبل وبعد",en:"Topy | before & after"}]},
