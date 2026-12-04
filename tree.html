@@ -33,8 +33,9 @@
   var TAU = Math.PI * 2;
 
   var DEPTH  = 10;     // 10 levels -> 1023 branch segments, 1024 tips
-  var SHRINK = 0.72;   // length falloff per level
-  var SPREAD = 0.28;   // base half-angle between the two children (radians)
+  var SHRINK = 0.74;   // length falloff per level
+  var SPREAD = 0.40;   // base half-angle between the two children (radians)
+  var SPREAD_DECAY = 0.45; // deeper branches straighten up, which rounds the crown
 
   var BARK = [116, 68, 40];    // deep warm brown at the trunk
   var LEAF = [104, 232, 146];  // fresh green at the tips
@@ -65,7 +66,7 @@
         segs.push(b.x, b.y, x2, y2);
         if (d === DEPTH) { leafPoints.push(x2, y2, seg); continue; }
         var sway = Math.sin(t * 0.00055 + d * 0.62 + b.seed * 1.7) * (0.09 + 0.17 * k);
-        var spread = SPREAD + 0.07 * Math.sin(t * 0.00031 + b.seed * 2.3) * k;
+        var spread = SPREAD * (1 - SPREAD_DECAY * k) + 0.05 * Math.sin(t * 0.00031 + b.seed * 2.3) * k;
         var lean = wind * (0.35 + 0.65 * k);
         next.push({ x: x2, y: y2, a: b.a - spread + sway + lean, seed: b.seed * 1.37 + 0.21 });
         next.push({ x: x2, y: y2, a: b.a + spread - sway * 0.85 + lean, seed: b.seed * 1.71 + 0.63 });
@@ -155,7 +156,7 @@
         Math.round(BARK[0] + (LEAF[0] - BARK[0]) * mix) + ',' +
         Math.round(BARK[1] + (LEAF[1] - BARK[1]) * mix) + ',' +
         Math.round(BARK[2] + (LEAF[2] - BARK[2]) * mix) + ')';
-      ctx.lineWidth = Math.max(0.9, trunkWeight * Math.pow(0.77, d));
+      ctx.lineWidth = Math.max(0.9, trunkWeight * Math.pow(0.80, d));
       ctx.stroke();
     }
 
