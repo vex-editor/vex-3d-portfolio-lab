@@ -34,7 +34,7 @@
 
   var DEPTH  = 10;     // 10 levels -> 1023 branch segments, 1024 tips
   var SHRINK = 0.72;   // length falloff per level
-  var SPREAD = 0.30;   // base half-angle between the two children (radians)
+  var SPREAD = 0.28;   // base half-angle between the two children (radians)
 
   var BARK = [116, 68, 40];    // deep warm brown at the trunk
   var LEAF = [104, 232, 146];  // fresh green at the tips
@@ -58,10 +58,12 @@
       var next = [];
       for (var i = 0; i < level.length; i++) {
         var b = level[i];
-        var x2 = b.x + Math.cos(b.a) * len;
-        var y2 = b.y + Math.sin(b.a) * len;
+        // a little per-branch variation so the crown reads organic, not geometric
+        var seg = len * (0.93 + 0.14 * ((b.seed * 1.6180339) % 1));
+        var x2 = b.x + Math.cos(b.a) * seg;
+        var y2 = b.y + Math.sin(b.a) * seg;
         segs.push(b.x, b.y, x2, y2);
-        if (d === DEPTH) { leafPoints.push(x2, y2, len); continue; }
+        if (d === DEPTH) { leafPoints.push(x2, y2, seg); continue; }
         var sway = Math.sin(t * 0.00055 + d * 0.62 + b.seed * 1.7) * (0.09 + 0.17 * k);
         var spread = SPREAD + 0.07 * Math.sin(t * 0.00031 + b.seed * 2.3) * k;
         var lean = wind * (0.35 + 0.65 * k);
@@ -153,21 +155,21 @@
         Math.round(BARK[0] + (LEAF[0] - BARK[0]) * mix) + ',' +
         Math.round(BARK[1] + (LEAF[1] - BARK[1]) * mix) + ',' +
         Math.round(BARK[2] + (LEAF[2] - BARK[2]) * mix) + ')';
-      ctx.lineWidth = Math.max(0.9, trunkWeight * Math.pow(0.70, d));
+      ctx.lineWidth = Math.max(0.9, trunkWeight * Math.pow(0.77, d));
       ctx.stroke();
     }
 
     // leaf nodes: one soft halo pass and one bright core pass
     var phase = t * 0.0008;
-    var haloA = 0.05 + 0.03 * Math.sin(phase + 1.2);
-    var coreA = 0.60 + 0.24 * Math.sin(phase);
+    var haloA = 0.07 + 0.035 * Math.sin(phase + 1.2);
+    var coreA = 0.62 + 0.24 * Math.sin(phase);
     var tp = tree.tips;
     var r;
 
     ctx.fillStyle = 'rgba(120, 240, 160, ' + haloA.toFixed(3) + ')';
     ctx.beginPath();
     for (var p = 0; p < tp.length; p += 3) {
-      r = Math.max(1.1, tp[p + 2] * 0.30);
+      r = Math.max(1.15, tp[p + 2] * 0.34);
       ctx.moveTo(ox + tp[p] + r * 2.4, oy + tp[p + 1]);
       ctx.arc(ox + tp[p], oy + tp[p + 1], r * 2.4, 0, TAU);
     }
@@ -176,7 +178,7 @@
     ctx.fillStyle = 'rgba(150, 248, 182, ' + coreA.toFixed(3) + ')';
     ctx.beginPath();
     for (var q = 0; q < tp.length; q += 3) {
-      r = Math.max(0.85, tp[q + 2] * 0.13);
+      r = Math.max(0.95, tp[q + 2] * 0.17);
       ctx.moveTo(ox + tp[q] + r, oy + tp[q + 1]);
       ctx.arc(ox + tp[q], oy + tp[q + 1], r, 0, TAU);
     }
