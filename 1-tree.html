@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05070c" />
+<title>Fractal Tree</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #05070c; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(115% 85% at 50% 104%, #12261c 0%, #0a141a 38%, #05070c 70%),
+      #05070c;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; }
+  #veil {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(72% 62% at 50% 44%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.62) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="veil"></div>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var MAX_DEPTH = 9;      // 9 levels -> 511 branches + 512 tips
+  var SHRINK    = 0.72;   // length falloff per level
+  var SPREAD    = 0.40;   // base half-angle between the two children (radians)
+
+  // trunk bark -> fresh tips
+  var BARK = [116, 68, 40];    // deep warm brown
+  var LEAF = [104, 232, 146];  // green
+
+  var trunkLen = 120;
+  var rootY = 800;
+
+  function layout() {
+    trunkLen = Math.min(width * 0.27, height * 0.235);
+    rootY = height * 0.955;
+  }
+
+  function mix(a, b, k) {
+    return [
+      a[0] + (b[0] - a[0]) * k,
+      a[1] + (b[1] - a[1]) * k,
+      a[2] + (b[2] - a[2]) * k
+    ];
+  }
+
+  function baseGlow(t) {
+    var ctx = drawingContext;
+    var reach = Math.max(width, 520) * 0.58;
+    var g = ctx.createRadialGradient(width * 0.5, rootY, 0, width * 0.5, rootY, reach);
+    var breath = 0.085 + 0.02 * Math.sin(t * 0.0006);
+    g.addColorStop(0, 'rgba(70, 214, 138, ' + breath.toFixed(3) + ')');
+    g.addColorStop(0.45, 'rgba(34, 140, 96, 0.035)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.fillRect(0, rootY - reach, width, reach * 1.15);
+    ctx.restore();
+  }
+
+  window.setup = function () {
+    var c = createCanvas(windowWidth, windowHeight);
+    c.parent('stage');
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    frameRate(60);
+    strokeCap(ROUND);
+    strokeJoin(ROUND);
+    noFill();
+    layout();
+  };
+
+  window.windowResized = function () {
+    resizeCanvas(windowWidth, windowHeight);
+    layout();
+  };
+
+  window.draw = function () {
+    clear();
+
+    var t = REDUCED ? 3600 : millis();
+    var wind = Math.sin(t * 0.00022) * 0.055;
+    var trunkWeight = Math.max(7, trunkLen * 0.125);
+
+    baseGlow(t);
+
+    // level 0 = trunk, drawn from the ground up
+    var level = [{ x: width * 0.5, y: rootY, a: -HALF_PI, seed: 0.35 }];
+    var tips = [];
+
+    for (var depth = 0; depth <= MAX_DEPTH; depth++) {
+      var k = depth / MAX_DEPTH;
+      var col = mix(BARK, LEAF, Math.pow(k, 0.85));
+      var w = Math.max(0.8, trunkWeight * Math.pow(0.66, depth));
+
+      // one style change per depth level keeps this cheap on phones
+      stroke(col[0], col[1], col[2], 255);
+      strokeWeight(w);
+
+      var next = [];
+      var segLen = trunkLen * Math.pow(SHRINK, depth);
+
+      for (var i = 0; i < level.length; i++) {
+        var b = level[i];
+        var x2 = b.x + Math.cos(b.a) * segLen;
+        var y2 = b.y + Math.sin(b.a) * segLen;
+        line(b.x, b.y, x2, y2);
+
+        if (depth === MAX_DEPTH) {
+          tips.push([x2, y2, Math.max(0.9, segLen * 0.14)]);
+          continue;
+        }
+
+        // sway grows towards the tips, and every branch keeps its own phase
+        var sway = Math.sin(t * 0.00055 + depth * 0.62 + b.seed * 1.7) * (0.09 + 0.17 * k);
+        var spread = SPREAD + 0.07 * Math.sin(t * 0.00031 + b.seed * 2.3) * k;
+        var lean = wind * (0.35 + 0.65 * k);
+
+        next.push({ x: x2, y: y2, a: b.a - spread + sway + lean, seed: b.seed * 1.37 + 0.21 });
+        next.push({ x: x2, y: y2, a: b.a + spread - sway * 0.85 + lean, seed: b.seed * 1.71 + 0.63 });
+      }
+
+      level = next;
+      if (!level.length) break;
+    }
+
+    drawTips(tips, t);
+  };
+
+  function drawTips(pts, t) {
+    var phase = t * 0.0008;
+    var coreA = 150 + 65 * Math.sin(phase);
+    var haloA = 16 + 10 * Math.sin(phase + 1.2);
+
+    noStroke();
+
+    fill(LEAF[0], LEAF[1], LEAF[2], haloA);
+    for (var i = 0; i < pts.length; i++) {
+      circle(pts[i][0], pts[i][1], pts[i][2] * 4.6);
+    }
+
+    fill(LEAF[0] + 20, LEAF[1], LEAF[2] + 10, coreA);
+    for (var j = 0; j < pts.length; j++) {
+      circle(pts[j][0], pts[j][1], pts[j][2] * 1.7);
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
